@@ -1301,7 +1301,7 @@
 
     /* Profundidad en tarjetas */
     .prop-card.tilt, .zone-card.tilt, .credit-card.tilt { transform: perspective(900px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)) translateY(-4px); transition: transform .08s linear, border-color .25s; }
-    .prop-card, .zone-card, .credit-card { transform-style: preserve-3d; }
+    @media (hover: hover) and (pointer: fine) { .prop-card, .zone-card, .credit-card { transform-style: preserve-3d; } }
     .prop-card::after, .credit-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(228,201,138,.14), transparent 45%); opacity: 0; transition: opacity .3s; }
     .prop-card.tilt::after, .credit-card.tilt::after { opacity: 1; }
     .credit-card, .prop-card { position: relative; }
@@ -1507,7 +1507,7 @@
       <button class="filter-btn" onclick="filterProps('venta', this)">En venta</button>
       <button class="filter-btn" onclick="filterProps('renta', this)">En renta</button>
     </div>
-    <div class="props-grid" id="props-grid">
+    <div class="props-grid" id="props-grid"><div class="empty-state" id="props-cargando"><p>Cargando propiedades…</p></div>
       <!-- rendered by JS -->
     </div>
   </div>
@@ -2052,7 +2052,7 @@ const firebaseApp = initializeApp(firebaseConfig);
 const db = getFirestore(firebaseApp);
 const auth = getAuth(firebaseApp);
 let adminUser = null;
-onAuthStateChanged(auth, u => { adminUser = u; });
+onAuthStateChanged(auth, u => { adminUser = u; if (u) escucharPropsCompletas(); });
 
 const propsCol    = collection(db, 'properties');
 const reviewsCol  = collection(db, 'reviews');
@@ -2068,6 +2068,14 @@ function fmt(price, type) {
   return type === 'renta' ? n + '/mes' : n;
 }
 function esc(t) { return String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+window.fotoFallo = function(img) {
+  // Con señal débil una foto puede fallar: se intenta otra vez y, si no, se pone el recuadro sin tocar el resto de la tarjeta
+  if (!img.dataset.reintento) { img.dataset.reintento = 1; const s = img.src; setTimeout(() => { img.src = s; }, 1500); return; }
+  const ph = document.createElement('div');
+  ph.className = img.classList.contains('modal-img') ? 'modal-img-placeholder' : 'prop-img-placeholder';
+  ph.innerHTML = '<svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>';
+  img.replaceWith(ph);
+};
 function stars(n) { return '★'.repeat(n) + '☆'.repeat(5 - n); }
 function toast(msg) {
   const t = document.getElementById('toast');
@@ -2126,9 +2134,9 @@ function renderProps() {
     return;
   }
 
-  grid.innerHTML = props.map(p => {
+  grid.innerHTML = props.map((p, idx) => {
     const imgHTML = p.images && p.images.length
-      ? `<img src="${p.images[0]}" class="prop-img" alt="${p.title}" onerror="this.parentElement.innerHTML='<div class=prop-img-placeholder><svg width=40 height=40 fill=none stroke=currentColor stroke-width=1 viewBox=0 0 24 24><rect x=3 y=3 width=18 height=18 rx=2/><circle cx=8.5 cy=8.5 r=1.5/><polyline points=21,15 16,10 5,21/></svg></div>'">`
+      ? `<img src="${esc(p.images[0])}" class="prop-img" alt="${esc(p.title)}" loading="${idx < 2 ? 'eager' : 'lazy'}" decoding="async" onerror="window.fotoFallo(this)">`
       : `<div class="prop-img-placeholder"><svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg></div>`;
     const sold = /^\s*vendid[ao]/i.test(p.description || '') || p.status === 'vendida';
     return `<div class="prop-card${sold ? ' is-sold' : ''}" onclick="window.openPropModal('${p.id}')">
@@ -2171,7 +2179,7 @@ window.openPropModal = function(id) {
   const gallery = document.getElementById('modal-gallery');
   if (currentImages.length) {
     gallery.innerHTML = `
-      <img src="${currentImages[0]}" class="modal-img" id="modal-main-img" alt="${p.title}">
+      <img src="${esc(currentImages[0])}" class="modal-img" id="modal-main-img" alt="${esc(p.title)}" onerror="window.fotoFallo(this)">
       ${currentImages.length > 1 ? `
       <div class="gallery-nav">
         <button class="gallery-btn" onclick="window.prevImg()">‹</button>
@@ -2659,9 +2667,48 @@ window.publishPrepared = async function(i) {
 };
 
 // ════════════════════════════════════════════════════════
+// CARGA DE PROPIEDADES
+// La página pública usa /api/propiedades (pocos KB, fotos como ligas normales y en caché).
+// Antes bajaba toda la colección de Firestore con las fotos en base64 (varios MB) y en el
+// celular, con señal normal, la sección se quedaba vacía o sin fotos.
+// El panel de admin sí escucha Firestore completo para poder editar.
+// ════════════════════════════════════════════════════════
+let escuchandoFirestore = false;
+function escucharPropsCompletas() {
+  if (escuchandoFirestore) return;
+  escuchandoFirestore = true;
+  onSnapshot(query(propsCol, orderBy('date', 'desc')), snap => {
+    allProps = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderProps();
+    renderAdminProps();
+  }, err => {
+    console.error('Firestore propiedades:', err);
+    if (!allProps.length) document.getElementById('props-grid').innerHTML = '<div class="empty-state"><p>No se pudieron cargar las propiedades. Revisa tu conexión y recarga la página.</p></div>';
+  });
+}
+async function cargarPropiedades() {
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 10000);
+    const res = await fetch('/api/propiedades', { signal: ctrl.signal });
+    clearTimeout(t);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const lista = await res.json();
+    if (!Array.isArray(lista)) throw new Error('respuesta rara');
+    if (!escuchandoFirestore) { allProps = lista; renderProps(); renderAdminProps(); }
+  } catch (e) {
+    console.warn('Lista ligera no disponible, se usa Firestore:', e);
+    escucharPropsCompletas();
+  }
+}
+
+// ════════════════════════════════════════════════════════
 // INICIALIZACIÓN Y LISTENERS EN TIEMPO REAL
 // ════════════════════════════════════════════════════════
 document.addEventListener('DOMContentLoaded', async () => {
+
+  // Propiedades primero: no esperan a los ajustes
+  cargarPropiedades();
 
   // Cargar ajustes del sitio
   try {
@@ -2677,13 +2724,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (siteSettings.profilePhoto) applyProfilePhoto(siteSettings.profilePhoto);
     }
   } catch(e) { console.warn('No se pudieron cargar los ajustes:', e); }
-
-  // Listener en tiempo real: PROPIEDADES
-  onSnapshot(query(propsCol, orderBy('date', 'desc')), snap => {
-    allProps = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    renderProps();
-    renderAdminProps();
-  });
 
   // Listener en tiempo real: RESEÑAS
   onSnapshot(query(reviewsCol, orderBy('date', 'desc')), snap => {

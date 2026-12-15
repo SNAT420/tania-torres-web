@@ -24,3 +24,12 @@ Sitio web de Tania Torres, asesora inmobiliaria en Guadalajara y zona metropolit
 - Si las medidas son aproximadas, deja `"aproximado": true` para que el visor lo diga.
 - Extras opcionales del JSON: `auto` (coche en la cochera), `fachada.marquesina` y `fachada.listones` (detalles de la fachada renovada), y `abre: "+" | "-"` en cada puerta para el lado hacia donde abre.
 - La calidad se ajusta sola: en computadora usa sombras de contacto (oclusión ambiental) y si el equipo va lento las apaga. Para forzarla: `&calidad=alta` o `&calidad=baja`.
+
+## Mapa de casas (`/mapa-casas`, prototipo)
+
+- Página aparte (`mapa-casas.html`) con MapLibre GL y mapas de OpenFreeMap, sin API key. Lee las casas de `/api/propiedades` (si no hay API, de `propiedades-nuevas.json`).
+- `mapa/ubicaciones.json`: ubicación de cada casa por id de Firestore. Solo Albaterra y Tierra Residencial llevan pin exacto (a nivel fraccionamiento). Las demás traen el centro **ya desplazado** 300 a 600 m y se muestran como zona aproximada de 1 km. La ubicación real no se guarda en el repo porque es público.
+- Las casas del mismo desarrollo comparten la misma zona, para que no se pueda promediar el centro real.
+- `razones` es un borrador (`"revisar": true`) que Tania debe confirmar.
+- `mapa/lugares.json`: plazas, hospitales, universidades, aeropuerto, Centro, Periférico y Línea 3 (datos de OpenStreetMap). Las distancias se calculan en línea recta en la página; en las zonas aproximadas se redondean a medio km.
+- Las vendidas no salen: se filtran por la descripción ("VENDIDA") y por la lista `vendidas` de `ubicaciones.json`.

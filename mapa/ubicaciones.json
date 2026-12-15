@@ -1,5 +1,5 @@
 {
-  "nota": "Ubicaciones para /mapa-casas. En las casas con exacta=false la coordenada YA VIENE DESPLAZADA 300 a 600 m (zona aproximada de 1 km); la ubicación real no se guarda aquí porque este archivo es público.",
+  "nota": "Respaldo de las ubicaciones de /mapa-casas. Los datos vivos están en Firestore (properties: lat, lng, ubicacionExacta, zonaId, municipio, tituloMapa, razones, razonesRevisadas). En las casas con ubicacionExacta=false la coordenada YA VIENE DESPLAZADA 300 a 600 m (zona aproximada de 1 km); la ubicación real no se guarda aquí porque este archivo es público.",
   "generado": "2026-12-15",
   "radioZonaKm": 1,
   "vendidas": [
@@ -18,235 +18,214 @@
       "slug": null,
       "lat": 20.85179,
       "lng": -103.45252,
-      "exacta": true,
-      "confianza": "alta",
-      "fuente": "OpenStreetMap (Nominatim): polígono del fraccionamiento Residencial Albaterra, Carretera a Colotlán",
+      "ubicacionExacta": true,
+      "zonaId": null,
       "municipio": "Zapopan",
-      "titulo": "Casa en Residencial Albaterra, Zapopan",
-      "razones": {
-        "revisar": true,
-        "textos": [
-          "A 0.8 km de la Carretera a Colotlán"
-        ]
-      }
+      "tituloMapa": "Casa en Residencial Albaterra, Zapopan",
+      "razones": [
+        "A 0.8 km de la Carretera a Colotlán",
+        "Bodega Aurrerá a 3.4 km"
+      ],
+      "razonesRevisadas": false,
+      "confianza": "alta",
+      "fuente": "OpenStreetMap (Nominatim): polígono del fraccionamiento Residencial Albaterra, Carretera a Colotlán"
     },
     {
       "id": "mlooSfidDu2UHO6SZ4y8",
       "slug": null,
       "lat": 20.79721,
       "lng": -103.46849,
-      "exacta": true,
-      "confianza": "media",
-      "fuente": "Anuncios en línea (Av. San Mateo, Parques de Tesistán) + OpenStreetMap; Tierra Residencial no está trazado en OSM",
+      "ubicacionExacta": true,
+      "zonaId": null,
       "municipio": "Zapopan",
-      "titulo": "Casa en Tierra Residencial, Tesistán, Zapopan",
-      "razones": {
-        "revisar": true,
-        "textos": [
-          "A 0.9 km de la Carretera a Tesistán",
-          "A 7.1 km del Tec de Monterrey"
-        ]
-      }
+      "tituloMapa": "Casa en Tierra Residencial, Tesistán, Zapopan",
+      "razones": [
+        "Bodega Aurrerá Express a 0.3 km",
+        "Primaria Pedro Moreno a 0.9 km",
+        "Centro de Salud Tesistán a 0.8 km"
+      ],
+      "razonesRevisadas": false,
+      "confianza": "media",
+      "fuente": "Anuncios en línea (Av. San Mateo, Parques de Tesistán) + OpenStreetMap; Tierra Residencial no está trazado en OSM"
     },
     {
       "id": "lTlGbF3Jhsnv5YXX3Fic",
       "slug": "casa-tlajomulco-taupe",
       "lat": 20.54846,
       "lng": -103.34902,
-      "exacta": false,
-      "confianza": "media",
-      "fuente": "Liga de Google Maps del desarrollo (Drive de Tania); centro desplazado para no revelar la ubicación",
-      "zona": "z-RkTOVH",
+      "ubicacionExacta": false,
+      "zonaId": "z-RkTOVH",
       "municipio": "Tlajomulco",
-      "titulo": "Casa nueva de 3 recámaras, Tlajomulco",
-      "razones": {
-        "revisar": true,
-        "textos": [
-          "A unos 0.5 km de la Av. Adolf B. Horn",
-          "A unos 7 km del Hospital Regional IMSS 180",
-          "A unos 4.5 km del aeropuerto"
-        ]
-      }
+      "tituloMapa": "Casa nueva de 3 recámaras, Tlajomulco",
+      "razones": [
+        "Chedraui en la zona",
+        "1 secundaria en la zona",
+        "Salida rápida a la Av. Adolf B. Horn"
+      ],
+      "razonesRevisadas": false,
+      "confianza": "media",
+      "fuente": "Liga de Google Maps del desarrollo (Drive de Tania); centro desplazado para no revelar la ubicación"
     },
     {
       "id": "RkTOVHeDSJQXz6qxB1rQ",
       "slug": "casa-tlajomulco-tisu",
       "lat": 20.54846,
       "lng": -103.34902,
-      "exacta": false,
-      "confianza": "media",
-      "fuente": "Liga de Google Maps del desarrollo (Drive de Tania); centro desplazado para no revelar la ubicación",
-      "zona": "z-RkTOVH",
+      "ubicacionExacta": false,
+      "zonaId": "z-RkTOVH",
       "municipio": "Tlajomulco",
-      "titulo": "Casa nueva con estudio, Tlajomulco",
-      "razones": {
-        "revisar": true,
-        "textos": [
-          "A unos 0.5 km de la Av. Adolf B. Horn",
-          "A unos 7 km del Hospital Regional IMSS 180",
-          "A unos 4.5 km del aeropuerto"
-        ]
-      }
+      "tituloMapa": "Casa nueva con estudio, Tlajomulco",
+      "razones": [
+        "Chedraui en la zona",
+        "1 secundaria en la zona",
+        "Salida rápida a la Av. Adolf B. Horn"
+      ],
+      "razonesRevisadas": false,
+      "confianza": "media",
+      "fuente": "Liga de Google Maps del desarrollo (Drive de Tania); centro desplazado para no revelar la ubicación"
     },
     {
       "id": "dTJFedShG53yrMd6ZL9V",
       "slug": "casa-tlajomulco-castanar-magenta",
       "lat": 20.54846,
       "lng": -103.34902,
-      "exacta": false,
-      "confianza": "alta",
-      "fuente": "Liga de Google Maps del desarrollo (Drive de Tania); centro desplazado para no revelar la ubicación",
-      "zona": "z-RkTOVH",
+      "ubicacionExacta": false,
+      "zonaId": "z-RkTOVH",
       "municipio": "Tlajomulco",
-      "titulo": "Casa nueva con entrega inmediata, Tlajomulco",
-      "razones": {
-        "revisar": true,
-        "textos": [
-          "A unos 0.5 km de la Av. Adolf B. Horn",
-          "A unos 7 km del Hospital Regional IMSS 180",
-          "A unos 4.5 km del aeropuerto"
-        ]
-      }
+      "tituloMapa": "Casa nueva con entrega inmediata, Tlajomulco",
+      "razones": [
+        "Chedraui en la zona",
+        "1 secundaria en la zona",
+        "Salida rápida a la Av. Adolf B. Horn"
+      ],
+      "razonesRevisadas": false,
+      "confianza": "alta",
+      "fuente": "Liga de Google Maps del desarrollo (Drive de Tania); centro desplazado para no revelar la ubicación"
     },
     {
       "id": "vCWR61SaSJC3nx3iCgAg",
       "slug": "casa-tlajomulco-malva",
       "lat": 20.56405,
       "lng": -103.48568,
-      "exacta": false,
-      "confianza": "media",
-      "fuente": "Liga de Google Maps del desarrollo (Drive de Tania); centro desplazado para no revelar la ubicación",
-      "zona": "z-vCWR61",
+      "ubicacionExacta": false,
+      "zonaId": "z-vCWR61",
       "municipio": "Tlajomulco",
-      "titulo": "Casa nueva con 3 baños completos, Tlajomulco",
-      "razones": {
-        "revisar": true,
-        "textos": [
-          "A unos 2.5 km de la Av. Ramón Corona",
-          "A unos 2 km de Galerías Santa Anita",
-          "A unos 5 km del Hospital Puerta de Hierro Sur"
-        ]
-      }
+      "tituloMapa": "Casa nueva con 3 baños completos, Tlajomulco",
+      "razones": [
+        "Walmart a unos 2.5 km",
+        "A unos 2.5 km de la Av. Ramón Corona"
+      ],
+      "razonesRevisadas": false,
+      "confianza": "media",
+      "fuente": "Liga de Google Maps del desarrollo (Drive de Tania); centro desplazado para no revelar la ubicación"
     },
     {
       "id": "KI7X3DKcHVeGLGy0X2d3",
       "slug": "depa-zapopan-2rec",
       "lat": 20.642,
       "lng": -103.41359,
-      "exacta": false,
-      "confianza": "alta",
-      "fuente": "Liga de Google Maps del desarrollo (Drive de Tania); centro desplazado para no revelar la ubicación",
-      "zona": "z-KI7X3D",
+      "ubicacionExacta": false,
+      "zonaId": "z-KI7X3D",
       "municipio": "Zapopan",
-      "titulo": "Departamento de 2 recámaras, Zapopan",
-      "razones": {
-        "revisar": true,
-        "textos": [
-          "A unos 0.5 km de la Av. Mariano Otero",
-          "A unos 1.5 km de Plaza del Sol",
-          "A unos 4 km del ITESO"
-        ]
-      }
+      "tituloMapa": "Departamento de 2 recámaras, Zapopan",
+      "razones": [
+        "Walmart en la zona",
+        "3 primarias y 2 secundarias en la zona",
+        "Clínica del IMSS en la zona"
+      ],
+      "razonesRevisadas": false,
+      "confianza": "alta",
+      "fuente": "Liga de Google Maps del desarrollo (Drive de Tania); centro desplazado para no revelar la ubicación"
     },
     {
       "id": "mFtofLMbXceLIfnrvhpx",
       "slug": "casa-zapopan-3rec",
       "lat": 20.78015,
       "lng": -103.42577,
-      "exacta": false,
-      "confianza": "baja",
-      "fuente": "Liga de Google Maps del desarrollo (Drive de Tania); centro desplazado para no revelar la ubicación",
-      "zona": "z-mFtofL",
+      "ubicacionExacta": false,
+      "zonaId": "z-mFtofL",
       "municipio": "Zapopan",
-      "titulo": "Casa nueva de 3 recámaras, Zapopan",
-      "razones": {
-        "revisar": true,
-        "textos": [
-          "A unos 2 km de la Av. Juan Gil Preciado",
-          "A unos 8 km de Andares",
-          "A unos 6 km del Tec de Monterrey"
-        ]
-      }
+      "tituloMapa": "Casa nueva de 3 recámaras, Zapopan",
+      "razones": [
+        "Fresko a unos 1.5 km",
+        "Secundaria General 66 a unos 2.5 km",
+        "A unos 2 km de la Av. Juan Gil Preciado"
+      ],
+      "razonesRevisadas": false,
+      "confianza": "baja",
+      "fuente": "Liga de Google Maps del desarrollo (Drive de Tania); centro desplazado para no revelar la ubicación"
     },
     {
       "id": "586xT9iTb2ZSrzZqsO83",
       "slug": "depa-tlajomulco-2rec",
       "lat": 20.57734,
       "lng": -103.43088,
-      "exacta": false,
-      "confianza": "alta",
-      "fuente": "Liga de Google Maps del desarrollo (Drive de Tania); centro desplazado para no revelar la ubicación",
-      "zona": "z-586xT9",
+      "ubicacionExacta": false,
+      "zonaId": "z-586xT9",
       "municipio": "Tlajomulco",
-      "titulo": "Departamento de 2 recámaras, Tlajomulco",
-      "razones": {
-        "revisar": true,
-        "textos": [
-          "A unos 0.5 km de Camino Real a Colima",
-          "A unos 2.5 km de Punto Sur",
-          "A unos 3.5 km del ITESO"
-        ]
-      }
+      "tituloMapa": "Departamento de 2 recámaras, Tlajomulco",
+      "razones": [
+        "1 secundaria en la zona",
+        "Salida rápida a Camino Real a Colima",
+        "Walmart a unos 1.5 km"
+      ],
+      "razonesRevisadas": false,
+      "confianza": "alta",
+      "fuente": "Liga de Google Maps del desarrollo (Drive de Tania); centro desplazado para no revelar la ubicación"
     },
     {
       "id": "vUw4oQzdvUZ5CRXuOP8i",
       "slug": null,
       "lat": 20.6263,
       "lng": -103.28893,
-      "exacta": false,
-      "confianza": "alta",
-      "fuente": "Liga de Google Maps del desarrollo (Drive de Tania); centro desplazado para no revelar la ubicación",
-      "zona": "z-vUw4oQ",
+      "ubicacionExacta": false,
+      "zonaId": "z-vUw4oQ",
       "municipio": "Tlaquepaque",
-      "titulo": "Departamento de 2 recámaras, Tlaquepaque",
-      "razones": {
-        "revisar": true,
-        "textos": [
-          "A unos 0.5 km de la Av. Patria",
-          "A unos 0.5 km de la estación Central de Autobuses de la Línea 3",
-          "A unos 4 km de Forum Tlaquepaque"
-        ]
-      }
+      "tituloMapa": "Departamento de 2 recámaras, Tlaquepaque",
+      "razones": [
+        "Bodega Aurrerá en la zona",
+        "2 secundarias en la zona",
+        "Centro de Salud San Pedrito en la zona"
+      ],
+      "razonesRevisadas": false,
+      "confianza": "alta",
+      "fuente": "Liga de Google Maps del desarrollo (Drive de Tania); centro desplazado para no revelar la ubicación"
     },
     {
       "id": "jngTzy7oABJbo9lpY9vQ",
       "slug": null,
       "lat": 20.55125,
       "lng": -103.35929,
-      "exacta": false,
-      "confianza": "alta",
-      "fuente": "Liga de Google Maps del desarrollo (Drive de Tania); centro desplazado para no revelar la ubicación",
-      "zona": "z-WnI5av",
+      "ubicacionExacta": false,
+      "zonaId": "z-WnI5av",
       "municipio": "Tlajomulco",
-      "titulo": "Casa nueva de 3 recámaras, Tlajomulco",
-      "razones": {
-        "revisar": true,
-        "textos": [
-          "A unos 0.5 km de la Av. Adolf B. Horn",
-          "A unos 7.5 km de Centro Sur",
-          "A unos 6.5 km del Hospital Regional IMSS 180"
-        ]
-      }
+      "tituloMapa": "Casa nueva de 3 recámaras, Tlajomulco",
+      "razones": [
+        "Bodega Aurrerá Express y Bodega Aurrerá en la zona",
+        "Salida rápida a la Av. Adolf B. Horn",
+        "Escuela Secundaria a unos 2 km"
+      ],
+      "razonesRevisadas": false,
+      "confianza": "alta",
+      "fuente": "Liga de Google Maps del desarrollo (Drive de Tania); centro desplazado para no revelar la ubicación"
     },
     {
       "id": "WnI5av1q9Abb7Ch030QH",
       "slug": null,
       "lat": 20.55125,
       "lng": -103.35929,
-      "exacta": false,
-      "confianza": "alta",
-      "fuente": "Liga de Google Maps del desarrollo (Drive de Tania); centro desplazado para no revelar la ubicación",
-      "zona": "z-WnI5av",
+      "ubicacionExacta": false,
+      "zonaId": "z-WnI5av",
       "municipio": "Tlajomulco",
-      "titulo": "Casa de 3 recámaras, Tlajomulco",
-      "razones": {
-        "revisar": true,
-        "textos": [
-          "A unos 0.5 km de la Av. Adolf B. Horn",
-          "A unos 7.5 km de Centro Sur",
-          "A unos 6.5 km del Hospital Regional IMSS 180"
-        ]
-      }
+      "tituloMapa": "Casa de 3 recámaras, Tlajomulco",
+      "razones": [
+        "Bodega Aurrerá Express y Bodega Aurrerá en la zona",
+        "Salida rápida a la Av. Adolf B. Horn",
+        "Escuela Secundaria a unos 2 km"
+      ],
+      "razonesRevisadas": false,
+      "confianza": "alta",
+      "fuente": "Liga de Google Maps del desarrollo (Drive de Tania); centro desplazado para no revelar la ubicación"
     }
   ]
 }

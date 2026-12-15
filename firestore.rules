@@ -48,5 +48,11 @@ service cloud.firestore {
     match /inbox/{id} {
       allow read, update, delete: if isAdmin();
     }
+
+    // Punto real de las casas que en la página salen como zona aproximada.
+    // En `properties` solo va el punto público (ya desplazado); este solo lo ve y lo cambia el admin.
+    match /ubicacionesPrivadas/{id} {
+      allow read, write: if isAdmin();
+    }
   }
 }

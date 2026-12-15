@@ -1391,7 +1391,69 @@
       .reviews-carrusel { overflow-y: auto; }
       .zona-path { stroke-dasharray: none; stroke-dashoffset: 0; }
     }
+
+    /* ═══════════ MAPA DE CASAS: vista Lista | Mapa, ubicación en el detalle y panel ═══════════ */
+    /* El mapa en sí (js/mapa-casas.js y css/mapa-casas.css) solo se carga al abrir la vista Mapa o la sección Ubicación */
+    :root { --nav-h: 76px; }
+    .props-controles { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+    .props-controles .filter-bar { margin-bottom: 0; align-items: center; }
+    .filter-sep { width: 1px; height: 24px; background: var(--border); margin: 0 .25rem; }
+    .vista-switch { display: inline-flex; padding: 3px; border: 1px solid var(--border-hover); border-radius: 50px; background: var(--surface); }
+    .vista-switch button { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem 1.1rem; border: 0; border-radius: 50px; background: transparent; color: var(--text-muted); font: inherit; font-size: .85rem; letter-spacing: .04em; cursor: pointer; transition: background .2s, color .2s; }
+    .vista-switch button svg { width: 16px; height: 16px; }
+    .vista-switch button[aria-pressed="true"] { background: var(--gold); color: var(--bg); font-weight: 500; }
+    .props-layout { position: relative; }
+    .props-mapa { display: none; }
+    .prop-card.resaltada { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 18px 40px rgba(0,0,0,.45); }
+    .prop-card.en-mapa { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), 0 18px 40px rgba(0,0,0,.5); }
+    .pm-barra, .pm-ver-lista { display: none; }
+    .pm-cargando { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-muted); font-size: .9rem; }
+    /* Compu: lista a la izquierda y mapa a la derecha */
+    @media (min-width: 900px) {
+      #propiedades.con-mapa .container { max-width: 1480px; }
+      #propiedades.con-mapa .props-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.5rem; align-items: start; }
+      #propiedades.con-mapa .props-grid { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 1.1rem; }
+      #propiedades.con-mapa .props-mapa { display: block; position: sticky; top: calc(var(--nav-h) + 12px); height: calc(100vh - var(--nav-h) - 24px); min-height: 520px; border: 1px solid var(--border-hover); border-radius: var(--radius-lg); overflow: hidden; }
+      .pm-root { position: absolute; inset: 0; }
+    }
+    /* Celular: el mapa ocupa la pantalla debajo del encabezado; la lista está a un toque */
+    @media (max-width: 899px) {
+      .props-controles { flex-direction: column-reverse; align-items: stretch; }
+      .props-controles .filter-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -1.25rem; padding: 0 1.25rem; width: calc(100% + 2.5rem); max-width: 100vw; }
+      .props-controles .filter-bar::after { content: ''; flex: none; width: .5rem; }
+      .props-controles .filter-bar::-webkit-scrollbar { display: none; }
+      .props-controles .filter-btn { flex: none; }
+      .vista-switch { align-self: center; }
+      body.mapa-abierto { overflow: hidden; }
+      body.mapa-abierto .props-mapa { display: block; position: fixed; z-index: 90; left: 0; right: 0; bottom: 0; top: var(--nav-h); background: var(--bg); }
+      .pm-barra { display: flex; gap: 6px; position: absolute; top: 0; left: 0; right: 0; z-index: 10; padding: 10px 16px; background: linear-gradient(180deg, rgba(8,8,16,.96), rgba(8,8,16,.8)); border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+      .pm-barra::-webkit-scrollbar { display: none; }
+      .pm-barra .filter-btn { flex: none; padding: .4rem 1rem; font-size: .78rem; }
+      .pm-barra .filter-btn:not(.active) { background: rgba(15,15,26,.92); }
+      .pm-root { position: absolute; left: 0; right: 0; bottom: 0; top: 55px; }
+      .pm-ver-lista { display: inline-flex; align-items: center; gap: .5rem; position: absolute; z-index: 9; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 70px); transform: translateX(-50%); padding: .75rem 1.3rem; border-radius: 50px; border: 0; background: var(--text); color: var(--bg); font: inherit; font-size: .88rem; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.55); cursor: pointer; }
+      .pm-ver-lista svg { width: 16px; height: 16px; }
+      body.mc-con-tarjeta .pm-ver-lista { display: none; }
+    }
+    /* Con una casa abierta en el mapa, su tarjeta ya trae el botón de WhatsApp */
+    body.mc-con-tarjeta .wa-float { display: none; }
+    body.mc-con-tarjeta vercel-live-feedback { display: none !important; }
+    @media (max-width: 768px) { :root { --nav-h: 74px; } }
+
+    /* Detalle de la casa: Ubicación */
+    .modal-ubicacion { margin: 0 0 1.75rem; }
+    .modal-ubicacion h4 { font-family: 'Playfair Display', serif; font-weight: 400; font-size: 1.25rem; margin-bottom: .75rem; }
+    .mu-mapa { position: relative; height: 220px; border-radius: var(--radius); border: 1px solid var(--border-hover); overflow: hidden; background: var(--surface); cursor: pointer; }
+    .mu-mapa .pm-cargando { font-size: .82rem; }
+    .mu-nota { margin-top: .6rem; color: var(--text-muted); font-size: .8rem; line-height: 1.5; }
+    .mu-enzona { margin-top: .9rem; font-size: .86rem; line-height: 1.5; }
+    .mu-enzona b { color: var(--gold); font-weight: 500; }
+    .mu-cerca { list-style: none; margin-top: .4rem; }
+    .mu-cerca li { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid var(--border); color: var(--text-muted); font-size: .84rem; }
+    .mu-cerca li b { color: var(--text); font-weight: 500; white-space: nowrap; }
+
   </style>
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://firestore.googleapis.com">
   <script async src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" crossorigin="anonymous"></script>
@@ -1413,6 +1475,7 @@
   <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menú" aria-expanded="false" onclick="toggleNav()"><span></span></button>
   <div class="nav-links" id="nav-links">
     <a href="#propiedades">Propiedades</a>
+    <a href="#propiedades" onclick="window.verVista && window.verVista('mapa')">Mapa</a>
     <a href="#vender">Vender</a>
     <a href="#zonas">Zonas</a>
     <a href="#creditos">Créditos</a>
@@ -1502,13 +1565,31 @@
       <h2 class="section-title">Propiedades destacadas</h2>
       <p class="section-subtitle">Encuentra la propiedad que se adapta a tus necesidades y presupuesto.</p>
     </div>
-    <div class="filter-bar">
-      <button class="filter-btn active" onclick="filterProps('todos', this)">Todos</button>
-      <button class="filter-btn" onclick="filterProps('venta', this)">En venta</button>
-      <button class="filter-btn" onclick="filterProps('renta', this)">En renta</button>
+    <div class="props-controles">
+      <div class="filter-bar" role="group" aria-label="Filtrar propiedades">
+        <button class="filter-btn active" data-op="todos" onclick="filterProps('todos', this)">Todos</button>
+        <button class="filter-btn" data-op="venta" onclick="filterProps('venta', this)">En venta</button>
+        <button class="filter-btn" data-op="renta" onclick="filterProps('renta', this)">En renta</button>
+        <span class="filter-sep" aria-hidden="true"></span>
+        <button class="filter-btn active" data-precio="0-99" onclick="filterPrecio('0-99')">Cualquier precio</button>
+        <button class="filter-btn" data-precio="0-2" onclick="filterPrecio('0-2')">Hasta $2M</button>
+        <button class="filter-btn" data-precio="2-3.5" onclick="filterPrecio('2-3.5')">$2M a $3.5M</button>
+        <button class="filter-btn" data-precio="3.5-99" onclick="filterPrecio('3.5-99')">Más de $3.5M</button>
+      </div>
+      <div class="vista-switch" role="group" aria-label="Ver como">
+        <button type="button" data-vista="lista" aria-pressed="true" onclick="verVista('lista')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Lista</button>
+        <button type="button" data-vista="mapa" aria-pressed="false" onclick="verVista('mapa')" onpointerenter="window.precargarMapa && window.precargarMapa()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</button>
+      </div>
     </div>
-    <div class="props-grid" id="props-grid"><div class="empty-state" id="props-cargando"><p>Cargando propiedades…</p></div>
-      <!-- rendered by JS -->
+    <div class="props-layout" id="props-layout">
+      <div class="props-grid" id="props-grid"><div class="empty-state" id="props-cargando"><p>Cargando propiedades…</p></div>
+        <!-- rendered by JS -->
+      </div>
+      <div class="props-mapa" id="props-mapa" aria-label="Mapa de las propiedades">
+        <div class="pm-barra" role="group" aria-label="Filtrar propiedades en el mapa"></div>
+        <div class="pm-root" id="pm-root"><div class="pm-cargando">Cargando mapa…</div></div>
+        <button type="button" class="pm-ver-lista" onclick="verVista('lista')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Ver lista</button>
+      </div>
     </div>
   </div>
 </section>
@@ -1788,6 +1869,12 @@
       </div>
       <div class="modal-features" id="modal-features"></div>
       <p class="modal-desc" id="modal-desc"></p>
+      <div class="modal-ubicacion" id="modal-ubicacion" hidden>
+        <h4>Ubicación</h4>
+        <div class="mu-mapa" id="mu-mapa" role="button" tabindex="0" aria-label="Abrir el mapa completo con esta casa"><div class="pm-cargando">Cargando mapa…</div></div>
+        <p class="mu-nota" id="mu-nota"></p>
+        <div id="mu-cerca"></div>
+      </div>
       <div class="modal-cta">
         <a href="#contacto" class="btn-primary" onclick="closeModal()">Contactar a Tania</a>
         <a id="modal-wa" href="#" target="_blank" class="btn-secondary">Preguntar por WhatsApp</a>
@@ -1889,6 +1976,7 @@
           <label>Descripción</label>
           <textarea id="a-desc" placeholder="Describe la propiedad: características, amenidades, estado..."></textarea>
         </div>
+        <div class="form-group"><div class="admin-ubicacion" id="a-ubic"></div></div>
         <div class="form-group">
           <label>Fotos (máximo 6)</label>
           <div class="img-upload-area" onclick="document.getElementById('a-files').click()">
@@ -1975,6 +2063,7 @@
     </div>
     <div class="form-group"><label>Descripción</label><textarea id="e-desc"></textarea></div>
     <div class="form-group"><label>Modelo 3D (opcional)</label><input type="text" id="e-modelo3d" placeholder="ej. casa-tonala-2rec"></div>
+    <div class="form-group"><div class="admin-ubicacion" id="e-ubic"></div></div>
     <div class="form-group">
       <label>Agregar más fotos</label>
       <div class="img-upload-area" onclick="document.getElementById('e-files').click()">
@@ -2024,6 +2113,18 @@ document.querySelectorAll('#nav-links a').forEach(a => a.addEventListener('click
     $('calc-wa').href = `https://wa.me/${window.TANIA_WA || '5213322775288'}?text=${encodeURIComponent(msg)}`;
   }
   ['c-price','c-down','c-years','c-rate'].forEach(id => $(id).addEventListener('input', update));
+  // Desde el mapa o con /?precio=1600000: pone el precio de la casa en la calculadora
+  window.ponerPrecioCalculadora = function(precio) {
+    const n = Math.round(+precio), r = $('c-price');
+    if (!(n > 0)) return;
+    r.step = 'any';  // el precio exacto de la casa, no redondeado a 50 mil
+    if (n > +r.max) r.max = n;
+    if (n < +r.min) r.min = n;
+    r.value = n;
+    update();
+  };
+  const precioUrl = new URLSearchParams(location.search).get('precio');
+  if (precioUrl) window.ponerPrecioCalculadora(precioUrl);
   update();
 })();
 
@@ -2119,10 +2220,13 @@ let siteSettings = { phone:'+52 33 2277 5288', email:'taniatorresvivar@gmail.com
 // PROPIEDADES — VISTA PÚBLICA
 // ════════════════════════════════════════════════════════
 let currentFilter = 'todos';
+// Precio en millones: los mismos filtros para la lista y el mapa
+let filtroPrecio = { min: 0, max: 99 };
+const pasaFiltros = p => (currentFilter === 'todos' || p.type === currentFilter) && (p.price || 0) / 1e6 >= filtroPrecio.min && (p.price || 0) / 1e6 < filtroPrecio.max;
 
 function renderProps() {
   const grid = document.getElementById('props-grid');
-  let props = currentFilter === 'todos' ? allProps : allProps.filter(p => p.type === currentFilter);
+  let props = allProps.filter(pasaFiltros);
   const isSold = p => /^\s*vendid[ao]/i.test(p.description || '') || p.status === 'vendida';
   props = [...props.filter(p => !isSold(p)), ...props.filter(isSold)];
 
@@ -2139,7 +2243,7 @@ function renderProps() {
       ? `<img src="${esc(p.images[0])}" class="prop-img" alt="${esc(p.title)}" loading="${idx < 2 ? 'eager' : 'lazy'}" decoding="async" onerror="window.fotoFallo(this)">`
       : `<div class="prop-img-placeholder"><svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg></div>`;
     const sold = /^\s*vendid[ao]/i.test(p.description || '') || p.status === 'vendida';
-    return `<div class="prop-card${sold ? ' is-sold' : ''}" onclick="window.openPropModal('${p.id}')">
+    return `<div class="prop-card${sold ? ' is-sold' : ''}" data-id="${p.id}" onclick="window.openPropModal('${p.id}')">
       ${imgHTML}
       <span class="prop-badge ${sold ? 'vendida' : p.type}">${sold ? 'Vendida' : (p.type === 'venta' ? 'En Venta' : 'En Renta')}</span>
       ${modelo3dDe(p) && !sold ? `<a class="prop-badge-3d" href="/modelo3d?m=${modelo3dDe(p)}" onclick="event.stopPropagation()" aria-label="Ver ${esc(p.title)} en 3D"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>Ver en 3D</a>` : ''}
@@ -2155,14 +2259,126 @@ function renderProps() {
       </div>
     </div>`;
   }).join('');
+  if (mapaVista && mapaVista.fuente !== allProps) { mapaVista.fuente = allProps; mapaVista.setCasas(casasParaMapa()); }
+  abrirCasaDeUrl();
+}
+// /?casa=<id> (por ejemplo desde "Ver casa" en /mapa-casas) abre esa casa
+let casaUrlAbierta = false;
+function abrirCasaDeUrl() {
+  if (casaUrlAbierta || !allProps.length) return;
+  const id = new URLSearchParams(location.search).get('casa');
+  casaUrlAbierta = true;
+  if (id && allProps.some(p => p.id === id)) setTimeout(() => window.openPropModal(id), 300);
 }
 
-window.filterProps = function(type, btn) {
+window.filterProps = function(type) {
   currentFilter = type;
-  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+  pintarFiltros();
   renderProps();
+  if (mapaVista) mapaVista.setFiltros(filtrosMapa());
 };
+window.filterPrecio = function(rango) {
+  const [min, max] = rango.split('-').map(Number);
+  filtroPrecio = { min, max };
+  pintarFiltros();
+  renderProps();
+  if (mapaVista) mapaVista.setFiltros(filtrosMapa());
+};
+const filtrosMapa = () => ({ op: currentFilter === 'todos' ? 'todas' : currentFilter, ...filtroPrecio });
+// Los botones de filtro están en la sección y, en celular, también arriba del mapa
+function pintarFiltros() {
+  document.querySelectorAll('[data-op]').forEach(b => b.classList.toggle('active', b.dataset.op === currentFilter));
+  document.querySelectorAll('[data-precio]').forEach(b => b.classList.toggle('active', b.dataset.precio === `${filtroPrecio.min}-${filtroPrecio.max}`));
+}
+
+// ════════════════════════════════════════════════════════
+// MAPA DE CASAS (vista Mapa y sección Ubicación del detalle)
+// js/mapa-casas.js, MapLibre y los datos del mapa se bajan solo cuando la persona abre la vista Mapa
+// o llega a la sección Ubicación de una casa; la página carga igual que antes.
+// ════════════════════════════════════════════════════════
+let mapaVista = null, cargaMapa = null, vista = 'lista';
+const esMovil = () => innerWidth < 900;
+function cargarMapa() {
+  if (!cargaMapa) cargaMapa = new Promise((ok, no) => {
+    if (window.MapaCasas) return ok();
+    const sc = document.createElement('script');
+    sc.src = '/js/mapa-casas.js'; sc.onload = ok; sc.onerror = () => no(new Error('No cargó el mapa'));
+    document.head.appendChild(sc);
+  }).then(() => window.MapaCasas.cargar()).catch(e => { cargaMapa = null; throw e; });
+  return cargaMapa;
+}
+// Al pasar el cursor por "Mapa" ya se empieza a bajar
+window.precargarMapa = () => { cargarMapa().catch(() => {}); };
+// Casas que van al mapa (las vendidas no salen)
+const casasParaMapa = () => allProps;
+window.verVista = async function(v, idCasa) {
+  vista = v;
+  document.querySelectorAll('.vista-switch [data-vista]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vista === v));
+  const sec = document.getElementById('propiedades');
+  if (v === 'lista') {
+    sec.classList.remove('con-mapa');
+    document.body.classList.remove('mapa-abierto');
+    if (mapaVista) mapaVista.cerrar();
+    return;
+  }
+  sec.classList.add('con-mapa');
+  if (esMovil()) document.body.classList.add('mapa-abierto');
+  else if (sec.getBoundingClientRect().top > innerHeight * 0.5 || sec.getBoundingClientRect().bottom < innerHeight * 0.5) sec.scrollIntoView({ behavior: 'smooth' });
+  try {
+    await cargarMapa();
+    if (!mapaVista) {
+      mapaVista = window.MapaCasas.crear(document.getElementById('pm-root'), {
+        vista: 'seccion',
+        alSeleccionar: id => marcarEnLista(id),
+        alPasar: ids => document.querySelectorAll('.prop-card').forEach(c => c.classList.toggle('resaltada', ids.includes(c.dataset.id))),
+        alVerCasa: id => window.openPropModal(id),
+        alCalcular: precio => irACalculadora(precio),
+        urlVerCasa: id => `/?casa=${encodeURIComponent(id)}#propiedades`,
+        urlCalculadora: precio => `#creditos`,
+      });
+      mapaVista.fuente = allProps;
+      mapaVista.setCasas(casasParaMapa());
+      mapaVista.setFiltros(filtrosMapa());
+    } else mapaVista.redimensionar();
+    if (idCasa) mapaVista.seleccionar(idCasa);
+  } catch (e) {
+    console.error(e);
+    document.getElementById('pm-root').innerHTML = '<div class="pm-cargando">No se pudo cargar el mapa. Revisa tu conexión.</div>';
+  }
+};
+// Tocar una etiqueta en el mapa marca su casa en la lista (en compu, donde se ven las dos)
+function marcarEnLista(id) {
+  document.querySelectorAll('.prop-card.en-mapa').forEach(c => c.classList.remove('en-mapa'));
+  if (!id) return;
+  const card = document.querySelector(`.prop-card[data-id="${CSS.escape(id)}"]`);
+  if (!card) return;
+  card.classList.add('en-mapa');
+  if (!esMovil()) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+// Al pasar el cursor por una casa de la lista se ilumina su etiqueta en el mapa
+document.getElementById('props-grid').addEventListener('pointerover', e => {
+  if (!mapaVista || vista !== 'mapa') return;
+  const card = e.target.closest('.prop-card');
+  mapaVista.resaltar(card ? [card.dataset.id] : null);
+});
+document.getElementById('props-grid').addEventListener('pointerleave', () => { if (mapaVista) mapaVista.resaltar(null); });
+function irACalculadora(precio) {
+  if (window.ponerPrecioCalculadora) window.ponerPrecioCalculadora(precio);
+  if (vista === 'mapa' && esMovil()) window.verVista('lista');
+  document.getElementById('prop-modal').classList.contains('open') && window.closeModal();
+  setTimeout(() => document.querySelector('#creditos .calc').scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+}
+// Filtros arriba del mapa en celular: copia de los de la sección
+(() => {
+  const barra = document.querySelector('.pm-barra');
+  barra.innerHTML = document.querySelector('.props-controles .filter-bar').innerHTML.replace(/<span class="filter-sep"[^>]*><\/span>/, '');
+})();
+// Si se pasa de celular a compu (o al revés) con el mapa abierto
+addEventListener('resize', () => {
+  if (vista !== 'mapa') return;
+  document.body.classList.toggle('mapa-abierto', esMovil());
+  if (mapaVista) mapaVista.redimensionar();
+});
 
 // ════════════════════════════════════════════════════════
 // MODAL PROPIEDAD
@@ -2213,9 +2429,45 @@ window.openPropModal = function(id) {
     p.parking ? { val: p.parking,      label:'Estacionamientos' }  : null,
   ].filter(Boolean).map(f => `<div class="modal-feat"><div class="modal-feat-val">${f.val}</div><div class="modal-feat-label">${f.label}</div></div>`).join('');
 
+  prepararUbicacion(p);
   document.getElementById('prop-modal').classList.add('open');
   document.body.style.overflow = 'hidden';
 };
+
+// ─── Ubicación en el detalle: el mapa chico se carga cuando la persona llega a esa parte ───
+let miniMapa = null, vigiaUbicacion = null;
+function quitarUbicacion() {
+  if (vigiaUbicacion) { vigiaUbicacion.disconnect(); vigiaUbicacion = null; }
+  if (miniMapa) { miniMapa.quitar(); miniMapa = null; }
+}
+function prepararUbicacion(p) {
+  quitarUbicacion();
+  const box = document.getElementById('modal-ubicacion');
+  const vendida = /^\s*vendid[ao]/i.test(p.description || '') || p.status === 'vendida';
+  // Solo casas con ubicación (en Firestore o en el respaldo); se confirma al cargar el mapa
+  box.hidden = vendida;
+  if (vendida) return;
+  document.getElementById('mu-mapa').innerHTML = '<div class="pm-cargando">Cargando mapa…</div>';
+  document.getElementById('mu-nota').textContent = '';
+  document.getElementById('mu-cerca').innerHTML = '';
+  vigiaUbicacion = new IntersectionObserver(async ([e]) => {
+    if (!e.isIntersecting) return;
+    vigiaUbicacion.disconnect(); vigiaUbicacion = null;
+    try { await cargarMapa(); } catch (err) { document.getElementById('mu-mapa').innerHTML = '<div class="pm-cargando">No se pudo cargar el mapa.</div>'; return; }
+    if (!document.getElementById('prop-modal').classList.contains('open')) return;
+    miniMapa = window.MapaCasas.miniMapa(document.getElementById('mu-mapa'), p, { alTocar: id => { window.closeModal(); window.verVista('mapa', id); } });
+    if (!miniMapa) { box.hidden = true; return; }
+    const { u, cerca } = miniMapa;
+    document.getElementById('mu-nota').textContent = u.exacta
+      ? 'Ubicación del fraccionamiento.'
+      : `El círculo marca una zona aproximada de 1 km${u.municipio ? ' en ' + u.municipio : ''}. Pregúntame la ubicación exacta y te la comparto.`;
+    document.getElementById('mu-cerca').innerHTML =
+      (cerca.enZona ? `<p class="mu-enzona"><b>En la zona:</b> ${esc(cerca.enZona)}</p>` : '') +
+      `<ul class="mu-cerca">${cerca.lista.map(l => `<li><span>${esc(l.nombre)}</span><b>${esc(l.txt)}</b></li>`).join('')}</ul>`;
+  }, { root: document.querySelector('#prop-modal .modal'), rootMargin: '0px 0px 160px 0px' });
+  vigiaUbicacion.observe(box);
+}
+document.getElementById('mu-mapa').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && miniMapa) { e.preventDefault(); document.querySelector('#mu-mapa .mc-mini').click(); } });
 
 window.prevImg = function() { currentImgIdx = (currentImgIdx - 1 + currentImages.length) % currentImages.length; updateGallery(); };
 window.nextImg = function() { currentImgIdx = (currentImgIdx + 1) % currentImages.length; updateGallery(); };
@@ -2226,7 +2478,7 @@ function updateGallery() {
   document.querySelectorAll('.gallery-dot').forEach((d, i) => d.classList.toggle('active', i === currentImgIdx));
 }
 window.closePropModal = function(e) { if (e.target === document.getElementById('prop-modal')) window.closeModal(); };
-window.closeModal = function() { document.getElementById('prop-modal').classList.remove('open'); document.body.style.overflow = ''; };
+window.closeModal = function() { document.getElementById('prop-modal').classList.remove('open'); document.body.style.overflow = ''; quitarUbicacion(); };
 
 // ════════════════════════════════════════════════════════
 // RESEÑAS — VISTA PÚBLICA
@@ -2334,6 +2586,7 @@ function openAdmin() {
   renderAdminReviews();
   loadSettingsForm();
   loadPreparedProps();
+  cargarPanelUbicacion().then(pu => pu.agregar.reiniciar()).catch(e => console.error(e));
 }
 window.closeAdmin = function() { document.getElementById('admin-overlay').classList.remove('open'); document.body.style.overflow = ''; };
 window.adminTab = function(name, btn) {
@@ -2385,7 +2638,10 @@ window.addProperty = async function() {
   if (!location)     { toast('La ubicación es obligatoria'); return; }
 
   try {
-    await addDoc(propsCol, { title, type, price, location, beds, baths, size, parking, description: desc, modelo3d, images: [...pendingImages], date: new Date().toISOString() });
+    const ref = await addDoc(propsCol, { title, type, price, location, beds, baths, size, parking, description: desc, modelo3d, images: [...pendingImages], date: new Date().toISOString() });
+    const pu = await cargarPanelUbicacion();
+    await pu.guardar(ref.id, pu.agregar);
+    pu.agregar.reiniciar();
     ['a-title','a-price','a-location','a-beds','a-baths','a-size','a-parking','a-desc','a-modelo3d'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('a-type').value = 'venta';
     pendingImages = [];
@@ -2441,6 +2697,7 @@ window.openEditModal = function(id) {
   document.getElementById('e-modelo3d').value = p.modelo3d || '';
   renderEditImgPreviews();
   document.getElementById('edit-modal').classList.add('open');
+  cargarPanelUbicacion().then(pu => pu.editar.cargarDe(p)).catch(e => console.error(e));
 };
 window.handleEditImgUpload = async function(e) {
   const files = Array.from(e.target.files);
@@ -2479,11 +2736,26 @@ window.saveEdit = async function() {
       modelo3d: document.getElementById('e-modelo3d').value.trim(),
       images: [...editImages],
     });
+    const pu = await cargarPanelUbicacion();
+    await pu.guardar(id, pu.editar);
     window.closeEditModal();
     toast('✓ Propiedad actualizada');
   } catch(e) { toast('Error al actualizar'); console.error(e); }
 };
 window.closeEditModal = function() { document.getElementById('edit-modal').classList.remove('open'); };
+
+// ─── Ubicación en el mapa (agregar y editar propiedad): js/panel-ubicacion.js, solo con el panel abierto ───
+let panelUbicacion = null;
+function cargarPanelUbicacion() {
+  if (!panelUbicacion) panelUbicacion = new Promise((ok, no) => {
+    if (window.PanelUbicacion) return ok();
+    const sc = document.createElement('script');
+    sc.src = '/js/panel-ubicacion.js'; sc.onload = ok; sc.onerror = () => no(new Error('No cargó el panel de ubicación'));
+    document.head.appendChild(sc);
+  }).then(() => window.PanelUbicacion.iniciar({ db, fs: { collection, doc, getDoc, setDoc, deleteDoc, updateDoc }, propiedades: () => allProps, esc, toast, cargarMapa }))
+    .catch(e => { panelUbicacion = null; throw e; });
+  return panelUbicacion;
+}
 
 // ─── Reseñas admin ───
 function renderAdminReviews() {

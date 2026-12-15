@@ -26,9 +26,7 @@
       "razones": {
         "revisar": true,
         "textos": [
-          "A 13 km de Tec de Monterrey",
-          "A 13 km de Línea 3 (estación Arcos de Zapopan)",
-          "A 15 km de Hospital General de Zapopan"
+          "A 0.8 km de la Carretera a Colotlán"
         ]
       }
     },
@@ -45,9 +43,8 @@
       "razones": {
         "revisar": true,
         "textos": [
-          "A 7.1 km de Tec de Monterrey",
-          "A 8.9 km de Línea 3 (estación Arcos de Zapopan)",
-          "A 11 km de Hospital General de Zapopan"
+          "A 0.9 km de la Carretera a Tesistán",
+          "A 7.1 km del Tec de Monterrey"
         ]
       }
     },
@@ -65,9 +62,9 @@
       "razones": {
         "revisar": true,
         "textos": [
-          "A unos 3 km de Periférico",
-          "A unos 7 km de Hospital Regional IMSS 180",
-          "A unos 8 km de Centro Sur"
+          "A unos 0.5 km de la Av. Adolf B. Horn",
+          "A unos 7 km del Hospital Regional IMSS 180",
+          "A unos 4.5 km del aeropuerto"
         ]
       }
     },
@@ -85,9 +82,9 @@
       "razones": {
         "revisar": true,
         "textos": [
-          "A unos 3 km de Periférico",
-          "A unos 7 km de Hospital Regional IMSS 180",
-          "A unos 8 km de Centro Sur"
+          "A unos 0.5 km de la Av. Adolf B. Horn",
+          "A unos 7 km del Hospital Regional IMSS 180",
+          "A unos 4.5 km del aeropuerto"
         ]
       }
     },
@@ -105,9 +102,9 @@
       "razones": {
         "revisar": true,
         "textos": [
-          "A unos 3 km de Periférico",
-          "A unos 7 km de Hospital Regional IMSS 180",
-          "A unos 8 km de Centro Sur"
+          "A unos 0.5 km de la Av. Adolf B. Horn",
+          "A unos 7 km del Hospital Regional IMSS 180",
+          "A unos 4.5 km del aeropuerto"
         ]
       }
     },
@@ -125,9 +122,9 @@
       "razones": {
         "revisar": true,
         "textos": [
+          "A unos 2.5 km de la Av. Ramón Corona",
           "A unos 2 km de Galerías Santa Anita",
-          "A unos 5 km de Hospital Puerta de Hierro Sur",
-          "A unos 8.5 km de Periférico"
+          "A unos 5 km del Hospital Puerta de Hierro Sur"
         ]
       }
     },
@@ -145,9 +142,9 @@
       "razones": {
         "revisar": true,
         "textos": [
+          "A unos 0.5 km de la Av. Mariano Otero",
           "A unos 1.5 km de Plaza del Sol",
-          "A unos 2.5 km de Periférico",
-          "A unos 3.5 km de Hospital Real San José"
+          "A unos 4 km del ITESO"
         ]
       }
     },
@@ -165,9 +162,9 @@
       "razones": {
         "revisar": true,
         "textos": [
-          "A unos 4.5 km de Línea 3 (estación Arcos de Zapopan)",
-          "A unos 6 km de Tec de Monterrey",
-          "A unos 7 km de Hospital General de Zapopan"
+          "A unos 2 km de la Av. Juan Gil Preciado",
+          "A unos 8 km de Andares",
+          "A unos 6 km del Tec de Monterrey"
         ]
       }
     },
@@ -185,9 +182,9 @@
       "razones": {
         "revisar": true,
         "textos": [
-          "A unos 2 km de Hospital Puerta de Hierro Sur",
+          "A unos 0.5 km de Camino Real a Colima",
           "A unos 2.5 km de Punto Sur",
-          "A unos 3.5 km de ITESO"
+          "A unos 3.5 km del ITESO"
         ]
       }
     },
@@ -205,9 +202,9 @@
       "razones": {
         "revisar": true,
         "textos": [
-          "A unos 0.5 km de Línea 3 (estación Central de Autobuses)",
-          "A unos 4 km de Forum Tlaquepaque",
-          "A unos 5 km de UdeG CUCEI"
+          "A unos 0.5 km de la Av. Patria",
+          "A unos 0.5 km de la estación Central de Autobuses de la Línea 3",
+          "A unos 4 km de Forum Tlaquepaque"
         ]
       }
     },
@@ -225,9 +222,9 @@
       "razones": {
         "revisar": true,
         "textos": [
-          "A unos 3 km de Periférico",
-          "A unos 6.5 km de Hospital Regional IMSS 180",
-          "A unos 7.5 km de Centro Sur"
+          "A unos 0.5 km de la Av. Adolf B. Horn",
+          "A unos 7.5 km de Centro Sur",
+          "A unos 6.5 km del Hospital Regional IMSS 180"
         ]
       }
     },
@@ -245,9 +242,9 @@
       "razones": {
         "revisar": true,
         "textos": [
-          "A unos 3 km de Periférico",
-          "A unos 6.5 km de Hospital Regional IMSS 180",
-          "A unos 7.5 km de Centro Sur"
+          "A unos 0.5 km de la Av. Adolf B. Horn",
+          "A unos 7.5 km de Centro Sur",
+          "A unos 6.5 km del Hospital Regional IMSS 180"
         ]
       }
     }

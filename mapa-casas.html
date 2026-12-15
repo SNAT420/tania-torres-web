@@ -7,6 +7,7 @@
   <meta name="description" content="Mapa de las casas en venta de Tania Torres en Guadalajara, Zapopan, Tlajomulco, Tlaquepaque y Tonalá.">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#080810">
+  <link rel="icon" href="data:,">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
   <style>
@@ -111,17 +112,36 @@
     .btn-linea:hover { border-color: var(--gold); color: var(--gold-light); }
     .asa { display: none; }
 
-    /* Celular: panel desde abajo */
+    /* Celular: panel desde abajo. Abre a media altura (45%) y se arrastra hacia arriba para verlo todo. */
     @media (max-width: 759px) {
-      .tarjeta { left: 0; right: 0; bottom: 0; max-height: 58vh; max-height: 58dvh; border-radius: var(--radius-lg) var(--radius-lg) 0 0; border-bottom: 0; transform: translateY(105%); padding-bottom: env(safe-area-inset-bottom); }
+      .tarjeta { left: 0; right: 0; bottom: 0; height: 45vh; height: 45dvh; border-radius: var(--radius-lg) var(--radius-lg) 0 0; border-bottom: 0; transform: translateY(105%); padding-bottom: env(safe-area-inset-bottom); transition: transform .32s cubic-bezier(.2,.8,.2,1), height .32s cubic-bezier(.2,.8,.2,1); }
       .tarjeta.abierta { transform: translateY(0); }
-      .asa { display: block; position: absolute; top: 7px; left: 50%; z-index: 3; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: rgba(240,237,232,.4); }
-      .t-foto { aspect-ratio: 2.4 / 1; }
-      .t-cuerpo { padding-top: 14px; }
-      .t-precio { font-size: 1.5rem; }
-      .t-botones { position: sticky; bottom: 0; margin: 18px -20px -20px; padding: 12px 20px 16px; background: linear-gradient(180deg, rgba(20,20,42,0) 0%, var(--card) 22%); }
+      .tarjeta.completa { height: 88vh; height: 88dvh; }
+      .tarjeta.arrastrando { transition: none; }
+      .tarjeta-scroll { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+      .tarjeta:not(.completa) .tarjeta-scroll { overflow: hidden; }
+      .asa { display: block; position: absolute; top: 0; left: 50%; z-index: 3; width: 96px; height: 26px; margin-left: -48px; }
+      .asa::before { content: ''; position: absolute; top: 8px; left: 28px; width: 40px; height: 4px; border-radius: 4px; background: rgba(240,237,232,.55); box-shadow: 0 1px 3px rgba(0,0,0,.6); }
+      .t-foto { flex: none; aspect-ratio: auto; height: 112px; transition: height .32s; }
+      .tarjeta.completa .t-foto { height: 190px; }
+      .t-cuerpo { flex: 1; display: flex; flex-direction: column; padding-top: 12px; }
+      .t-precio { font-size: 1.45rem; }
+      .t-datos { margin-top: 8px; }
+      .t-mas { display: block; margin-top: 10px; color: var(--gold); font-size: .78rem; letter-spacing: .04em; }
+      .tarjeta.completa .t-mas { display: none; }
+      .t-botones { position: sticky; bottom: 0; flex-direction: row; margin: auto -20px -20px; padding: 12px 20px 14px; background: linear-gradient(180deg, rgba(20,20,42,0) 0%, var(--card) 26%); }
+      .t-botones .btn { padding: 0 14px; font-size: .84rem; line-height: 1.2; text-align: center; }
+      .t-botones .btn-oro { flex: 1; }
+      .t-botones .btn-linea { flex: none; }
       .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib { margin: 0 6px 6px 0; }
+      /* Filas de filtros: se deslizan de lado y se desvanecen en la orilla que tiene más botones */
+      .fila { --izq: 0px; --der: 44px; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--izq), #000 calc(100% - var(--der)), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 var(--izq), #000 calc(100% - var(--der)), transparent 100%); scroll-padding: 0 16px; }
+      .fila.al-final { --der: 0px; }
+      .fila.movida { --izq: 28px; }
+      .fila::after { content: ''; flex: none; width: 10px; }
     }
+    @media (min-width: 760px) { .t-mas { display: none; } }
+    .t-mas { padding: 0; text-align: left; }
     /* Compu: panel lateral */
     @media (min-width: 760px) {
       .barra { right: auto; width: 100%; padding-left: 24px; padding-right: 24px; }
@@ -143,6 +163,21 @@
     .maplibregl-ctrl-bottom-left { bottom: 58px; left: 14px; }
     .grupo { display: flex; align-items: center; gap: 6px; padding: 7px 12px 7px 7px; border-radius: 999px; background: var(--bg); color: var(--gold-light); border: 1.5px solid var(--gold); font-size: .8rem; font-weight: 500; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.55); cursor: pointer; }
     .grupo b { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 999px; background: var(--gold); color: #120f08; font-size: .76rem; }
+    .precio.varias { display: flex; align-items: center; gap: 6px; }
+    .precio.varias i { font-style: normal; font-weight: 500; opacity: .75; }
+
+    /* Lista de casas de una misma zona */
+    .lista-zona .maplibregl-popup-content { padding: 6px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--border-hover); box-shadow: 0 12px 30px rgba(0,0,0,.6); }
+    .lista-zona .maplibregl-popup-tip { border-top-color: var(--border-hover) !important; border-bottom-color: var(--border-hover) !important; }
+    .lista-zona h4 { padding: 6px 8px 4px; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); font-weight: 500; }
+    .lista-zona button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border-radius: 9px; text-align: left; }
+    .lista-zona button:hover, .lista-zona button:focus-visible { background: rgba(201,169,110,.1); outline: none; }
+    .lista-zona img, .lista-zona .sin-foto { flex: none; width: 52px; height: 40px; border-radius: 6px; object-fit: cover; background: var(--surface); }
+    .lista-zona b { display: block; color: var(--gold); font-weight: 600; font-size: .9rem; }
+    .lista-zona small { display: block; color: var(--text-muted); font-size: .74rem; line-height: 1.3; }
+
+    /* La barra de Vercel (solo sale en los previews) no debe tapar la tarjeta */
+    body.con-tarjeta vercel-live-feedback { display: none !important; }
 
     .aviso { position: fixed; z-index: 9; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 80px); transform: translateX(-50%); max-width: calc(100% - 32px); padding: 10px 16px; border: 1px solid var(--border-hover); border-radius: var(--radius); background: var(--card); color: var(--text-muted); font-size: .82rem; text-align: center; display: none; }
     @media (prefers-reduced-motion: reduce) { .tarjeta, .precio, .avance { transition: none; } }
@@ -152,7 +187,7 @@
 
 <div id="mapa" aria-label="Mapa de casas"></div>
 
-<header class="barra">
+<header class="barra" id="barra">
   <div class="marca">
     <a href="/"><h1>Casas de <em>Tania Torres</em></h1></a>
     <small>Zona metropolitana de Guadalajara</small>
@@ -272,20 +307,48 @@ async function json(url, ms = 9000) {
   try { const r = await fetch(url, { signal: ctrl.signal }); if (!r.ok) throw new Error(r.status); return await r.json(); }
   finally { clearTimeout(t); }
 }
+// Misma configuración pública que index.html
+const FIREBASE = {
+  apiKey:            "AIzaSyDvmuiSmFS_UJxXmUkHwfybVoAvtf4nt44",
+  authDomain:        "tania-torres-web.firebaseapp.com",
+  projectId:         "tania-torres-web",
+  storageBucket:     "tania-torres-web.firebasestorage.app",
+  messagingSenderId: "594542001889",
+  appId:             "1:594542001889:web:7badbbcb0813db165101a0"
+};
+// Lee la colección `properties` directo con el SDK de cliente. Las fotos que el panel guardó en base64
+// pesan mucho, así que solo se queda la primera de cada casa.
+async function casasDeFirestore() {
+  const [{ initializeApp }, { getFirestore, collection, getDocs, query, orderBy }] = await Promise.all([
+    import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js'),
+    import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js'),
+  ]);
+  const db = getFirestore(initializeApp(FIREBASE));
+  const tiempo = new Promise((_, no) => setTimeout(() => no(new Error('Firestore tardó demasiado')), 15000));
+  const snap = await Promise.race([getDocs(query(collection(db, 'properties'), orderBy('date', 'desc'))), tiempo]);
+  return snap.docs.map(d => { const p = { id: d.id, ...d.data() }; p.images = (p.images || []).slice(0, 1); return p; });
+}
+// /api/propiedades → Firestore directo → propiedades-nuevas.json
 async function cargarCasas() {
   try {
     const l = await json('/api/propiedades');
     if (Array.isArray(l) && l.length) return { lista: l, origen: 'api' };
     throw new Error('vacía');
   } catch (e) {
-    console.warn('Sin /api/propiedades, se usa propiedades-nuevas.json:', e);
-    const l = await json('/propiedades-nuevas.json');
-    return { lista: l, origen: 'respaldo' };
+    console.info('Sin /api/propiedades, se lee Firestore directo:', e.message);
   }
+  try {
+    const l = await casasDeFirestore();
+    if (l.length) return { lista: l, origen: 'firestore' };
+    throw new Error('vacía');
+  } catch (e) {
+    console.info('Sin Firestore, se usa propiedades-nuevas.json:', e.message);
+  }
+  return { lista: await json('/propiedades-nuevas.json'), origen: 'respaldo' };
 }
 
 // ── estado ──
-let mapa, casas = [], lugares, activa = null;
+let mapa, casas = [], unidades = [], lugares, activa = null, popupLista = null;
 const filtros = { op: 'todas', min: 0, max: 99, tipos: new Set(['plazas', 'salud', 'escuelas', 'transporte']) };
 const marcadoresLugar = [];
 
@@ -315,6 +378,8 @@ function estiloMarca(style) {
   for (const l of style.layers) if (l.id === 'place_other' || l.id === 'place_suburb') l.layout = { ...l.layout, visibility: 'none' };
   const sinFracc = ['!', ['any', ...['fracc', 'residencial', 'coto', 'condominio'].map(t => ['in', t, ['downcase', ['coalesce', ['get', 'name'], '']]])]];
   for (const l of style.layers) if (/^place_/.test(l.id) && Array.isArray(l.filter) && l.filter[0] === 'all') l.filter = [...l.filter, sinFracc];
+  // El estilo pide texturas (wood-pattern) que no vienen en el sprite; se usa el color liso
+  for (const l of style.layers) if (l.paint && 'fill-pattern' in l.paint) delete l.paint['fill-pattern'];
   return style;
 }
 
@@ -360,10 +425,13 @@ async function iniciar() {
     pintarFiltros();
     aplicarFiltros();
     if (datos.origen === 'respaldo') avisar('Modo de prueba: casas tomadas de propiedades-nuevas.json');
+    console.info(`Mapa: ${casas.length} casas (origen: ${datos.origen})`);
   });
+  // Por si otra capa pide una imagen que no existe: una transparente, sin aviso en consola
+  mapa.on('styleimagemissing', e => { if (!mapa.hasImage(e.id)) mapa.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) }); });
   mapa.on('zoom', () => document.body.classList.toggle('zoom-cerca', mapa.getZoom() >= 12.5));
-  mapa.on('moveend', () => casas.length && casas[0].marker && agrupar());
-  mapa.on('click', e => { if (!e.originalEvent.target.closest('.precio')) cerrarTarjeta(); });
+  mapa.on('moveend', () => unidades.length && agrupar());
+  mapa.on('click', e => { if (!e.originalEvent.target.closest('.precio, .grupo, .maplibregl-popup')) { cerrarLista(); cerrarTarjeta(); } });
 }
 
 // Toda la zona metropolitana con todas las casas a la vista (Tlajomulco llega hasta Chapala, así que
@@ -419,68 +487,103 @@ function capasLugares() {
   }
 }
 
+// Una etiqueta por "unidad": cada casa con pin exacto, o cada zona aproximada (ahí pueden caer varias
+// casas del mismo desarrollo; se muestran juntas como "3 casas · desde $1.9M").
 function capasCasas() {
-  // Etiquetas de la misma zona aproximada se apilan para no taparse
-  const porZona = {};
-  for (const c of casas) if (!c.u.exacta) (porZona[c.u.zona] = porZona[c.u.zona] || []).push(c);
+  const porClave = new Map();
   for (const c of casas) {
+    const k = c.u.exacta ? 'casa-' + c.id : c.u.zona;
+    if (!porClave.has(k)) porClave.set(k, { clave: k, exacta: c.u.exacta, lat: c.u.lat, lng: c.u.lng, casas: [] });
+    porClave.get(k).casas.push(c);
+  }
+  unidades = [...porClave.values()];
+  for (const u of unidades) {
+    u.casas.sort((a, b) => (a.price || 0) - (b.price || 0));
+    for (const c of u.casas) c.unidad = u;
     const caja = document.createElement('div');
     const el = document.createElement('button');
-    caja.appendChild(el);
-    el.className = 'precio' + (c.u.exacta ? ' exacta' : '');
     el.type = 'button';
-    el.textContent = precioCorto(c.price);
-    el.setAttribute('aria-label', `${c.u.titulo}, ${precioLargo(c.price, c.type)}`);
-    let offset = [0, 0];
-    if (!c.u.exacta) {
-      const g = porZona[c.u.zona], i = g.indexOf(c);
-      offset = [0, (i - (g.length - 1) / 2) * 34];
-    }
-    c.el = el;
-    c.marker = new maplibregl.Marker({ element: caja, anchor: c.u.exacta ? 'bottom' : 'center', offset: c.u.exacta ? [0, -4] : offset }).setLngLat([c.u.lng, c.u.lat]).addTo(mapa);
-    el.addEventListener('click', e => { e.stopPropagation(); abrir(c); });
+    caja.appendChild(el);
+    u.el = el;
+    u.marker = new maplibregl.Marker({ element: caja, anchor: u.exacta ? 'bottom' : 'center', offset: u.exacta ? [0, -4] : [0, 0] }).setLngLat([u.lng, u.lat]).addTo(mapa);
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      const vis = u.casas.filter(c => c.visible);
+      vis.length === 1 ? abrir(vis[0]) : abrirLista(u);
+    });
     if (esCompu) {
-      el.addEventListener('mouseenter', () => mostrarAvance(c, el));
+      el.addEventListener('mouseenter', () => { const vis = u.casas.filter(c => c.visible); if (vis.length === 1) mostrarAvance(vis[0], el); });
       el.addEventListener('mouseleave', ocultarAvance);
     }
   }
 }
 
-// ── agrupar etiquetas que se enciman (en pantalla) ──
-// Cada unidad es una casa con pin o una zona aproximada (sus etiquetas ya van apiladas).
+// Texto y estado de cada etiqueta según los filtros y la casa abierta
+function pintarUnidades() {
+  for (const u of unidades) {
+    const vis = u.casas.filter(c => c.visible);
+    u.visible = vis.length > 0;
+    u.marker.getElement().style.display = u.visible ? '' : 'none';
+    if (!u.visible) continue;
+    const tiene = activa && u.casas.includes(activa);
+    u.el.className = 'precio' + (u.exacta ? ' exacta' : '') + (vis.length > 1 ? ' varias' : '') + (tiene ? ' activa' : activa ? ' atenuada' : '');
+    if (vis.length === 1) {
+      u.el.textContent = precioCorto(vis[0].price);
+      u.el.setAttribute('aria-label', `${vis[0].u.titulo}, ${precioLargo(vis[0].price, vis[0].type)}`);
+    } else {
+      const min = Math.min(...vis.map(c => c.price || Infinity));
+      u.el.innerHTML = tiene ? `${precioCorto(activa.price)}<i>· ${vis.length} casas</i>` : `${vis.length} casas<i>· desde ${precioCorto(min)}</i>`;
+      u.el.setAttribute('aria-label', `${vis.length} casas en esta zona, desde ${precioLargo(min)}. Ver la lista`);
+    }
+  }
+}
+
+function abrirLista(u) {
+  cerrarLista();
+  ocultarAvance();
+  const vis = u.casas.filter(c => c.visible);
+  const div = document.createElement('div');
+  div.innerHTML = `<h4>${vis.length} casas en esta zona</h4>` + vis.map((c, i) => {
+    const foto = (c.images || [])[0];
+    const datos = [c.beds ? `${c.beds} rec.` : '', c.baths ? banos(c.baths) : ''].filter(Boolean).join(' · ');
+    return `<button type="button" data-i="${i}">${foto ? `<img src="${esc(foto)}" alt="" loading="lazy">` : '<span class="sin-foto"></span>'}
+      <span><b>${esc(precioLargo(c.price, c.type))}</b><small>${esc(c.u.titulo)}${datos ? '<br>' + esc(datos) : ''}</small></span></button>`;
+  }).join('');
+  div.querySelectorAll('button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); cerrarLista(); abrir(vis[+b.dataset.i]); }));
+  // En celular no cabe a un lado: se centra la etiqueta y la lista sale debajo
+  const movil = innerWidth < 760;
+  if (movil) mapa.easeTo({ center: [u.lng, u.lat], offset: [0, -110], duration: 350 });
+  popupLista = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 22, maxWidth: Math.min(290, innerWidth - 32) + 'px', className: 'lista-zona', focusAfterOpen: true, ...(movil ? { anchor: 'top' } : {}) })
+    .setLngLat([u.lng, u.lat]).setDOMContent(div).addTo(mapa);
+}
+function cerrarLista() { if (popupLista) { popupLista.remove(); popupLista = null; } }
+
+// ── agrupar etiquetas de distintas unidades que se enciman en pantalla ──
 let grupos = [];
 function agrupar() {
   for (const g of grupos) g.remove();
   grupos = [];
-  const unidades = new Map();
-  for (const c of casas) if (c.visible) {
-    const k = c.u.exacta ? c.id : c.u.zona;
-    (unidades.get(k) || unidades.set(k, []).get(k)).push(c);
-  }
-  const lista = [...unidades.values()].map(cs => ({ cs, px: mapa.project([cs[0].u.lng, cs[0].u.lat]) }));
+  pintarUnidades();
+  const lista = unidades.filter(u => u.visible).map(u => ({ u, cs: u.casas.filter(c => c.visible), px: mapa.project([u.lng, u.lat]), w: u.el.offsetWidth || 60 }));
+  const tapa = (a, b) => Math.abs(a.px.x - b.px.x) < (a.w + b.w) / 2 + 6 && Math.abs(a.px.y - b.px.y) < 36;
   // Con una casa abierta, las etiquetas que se le enciman se esconden
-  const unidadActiva = activa && lista.find(u => u.cs.includes(activa));
-  const alto = u => u.cs.length * 17 + 30;
-  const tapa = (u, v) => Math.abs(u.px.x - v.px.x) < 78 && Math.abs(u.px.y - v.px.y) < alto(u) + alto(v) - 30;
+  const activaU = activa && lista.find(x => x.u.casas.includes(activa));
   const usados = new Set(), racimos = [];
-  if (unidadActiva) for (const v of lista) if (v !== unidadActiva && tapa(unidadActiva, v)) {
-    usados.add(v);
-    for (const c of v.cs) c.marker.getElement().style.visibility = 'hidden';
-  }
-  for (const u of lista) {
-    if (usados.has(u)) continue;
-    const r = [u]; usados.add(u);
-    if (!(activa && u.cs.includes(activa))) for (const v of lista) {
-      if (usados.has(v) || (activa && v.cs.includes(activa))) continue;
-      if (tapa(u, v)) { r.push(v); usados.add(v); }
+  for (const x of lista) x.u.marker.getElement().style.visibility = '';
+  if (activaU) for (const v of lista) if (v !== activaU && tapa(activaU, v)) { usados.add(v); v.u.marker.getElement().style.visibility = 'hidden'; }
+  for (const a of lista) {
+    if (usados.has(a)) continue;
+    const r = [a]; usados.add(a);
+    if (a !== activaU) for (const b of lista) {
+      if (usados.has(b) || b === activaU) continue;
+      if (tapa(a, b)) { r.push(b); usados.add(b); }
     }
     racimos.push(r);
   }
   for (const r of racimos) {
+    if (r.length < 2) continue;
+    for (const x of r) x.u.marker.getElement().style.visibility = 'hidden';
     const cs = r.flatMap(x => x.cs);
-    const juntar = r.length > 1;
-    for (const c of cs) c.marker.getElement().style.visibility = juntar ? 'hidden' : '';
-    if (!juntar) continue;
     const el = document.createElement('button');
     el.type = 'button';
     el.className = 'grupo';
@@ -492,8 +595,9 @@ function agrupar() {
       e.stopPropagation();
       const b = new maplibregl.LngLatBounds();
       for (const c of cs) b.extend([c.u.lng, c.u.lat]);
-      const cam = mapa.cameraForBounds(b, { padding: 90, maxZoom: 16 });
-      mapa.flyTo({ center: cam ? cam.center : [lng, lat], zoom: Math.max(mapa.getZoom() + 1.5, cam ? cam.zoom : 0), duration: 700 });
+      // Lo justo para separar las etiquetas; sin llegar a nivel de calle
+      const cam = mapa.cameraForBounds(b, { padding: 90, maxZoom: 14.5 });
+      mapa.flyTo({ center: cam ? cam.center : [lng, lat], zoom: Math.min(14.5, Math.max(mapa.getZoom() + 1.5, cam ? cam.zoom : 0)), duration: 700 });
     });
     grupos.push(new maplibregl.Marker({ element: el }).setLngLat([lng, lat]).addTo(mapa));
   }
@@ -510,12 +614,18 @@ function zonasGeo() {
 }
 
 // ── lugares cercanos (calculados aquí, en línea recta) ──
+function tramoPeriferico(q) {
+  const dy = q.lat - 20.665, dx = (q.lng + 103.355) * Math.cos(rad(20.665));
+  return Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? 'Periférico Norte' : 'Periférico Sur') : (dx > 0 ? 'Periférico Oriente' : 'Periférico Poniente');
+}
 function lugaresCercanos(c, n = 5) {
   const o = { lat: c.u.lat, lng: c.u.lng };
   const lista = lugares.puntos.filter(l => filtros.tipos.has(l.tipo)).map(l => ({ nombre: l.nombre, tipo: l.tipo, id: l.id, lat: l.lat, lng: l.lng, d: km(o, l) }));
   if (filtros.tipos.has('transporte')) {
     const pe = puntoEnLinea(o, lugares.lineas[0].coords);
-    lista.push({ nombre: 'Periférico', tipo: 'transporte', lat: pe.lat, lng: pe.lng, d: pe.d });
+    lista.push({ nombre: tramoPeriferico(pe), tipo: 'transporte', lat: pe.lat, lng: pe.lng, d: pe.d });
+    const via = lugares.vialidades.map(v => ({ nombre: v.nombre, tipo: 'transporte', ...puntoEnLinea(o, v.coords) })).sort((a, b) => a.d - b.d)[0];
+    if (via) lista.push(via);
     const est = lugares.lineas[1].estaciones.map(e => ({ nombre: 'Línea 3, estación ' + e.nombre, tipo: 'transporte', lat: e.lat, lng: e.lng, d: km(o, e) })).sort((a, b) => a.d - b.d)[0];
     lista.push(est);
   }
@@ -529,7 +639,7 @@ function lugaresCercanos(c, n = 5) {
 function abrir(c) {
   activa = c;
   ocultarAvance();
-  for (const x of casas) { x.el.classList.toggle('activa', x === c); x.el.classList.toggle('atenuada', x !== c); }
+  cerrarLista();
   agrupar();
   const cerca = lugaresCercanos(c);
   c.cerca = cerca;
@@ -539,24 +649,34 @@ function abrir(c) {
   for (const x of marcadoresLugar) x.el.classList.toggle('cercano', ids.has(x.l.id));
   zonasGeo();
   pintarTarjeta(c);
+  encuadrar(c);
+}
 
-  // Encuadre: la casa y sus lugares, dejando espacio para la tarjeta
+// Deja la casa al centro de la parte del mapa que se ve: arriba del panel en celular, a la izquierda
+// de la tarjeta en compu. Los lugares cercanos se reflejan alrededor de la casa para que el encuadre
+// quede centrado en ella y aun así quepan las líneas.
+function encuadrar(c) {
   const movil = innerWidth < 760;
-  const b = new maplibregl.LngLatBounds([c.u.lng, c.u.lat], [c.u.lng, c.u.lat]);
-  for (const l of cerca) b.extend([l.lng, l.lat]);
-  if (!exacta) { b.extend([c.u.lng + 0.011, c.u.lat + 0.01]); b.extend([c.u.lng - 0.011, c.u.lat - 0.01]); }
-  const pad = movil ? { top: 175, bottom: Math.round(innerHeight * 0.6), left: 40, right: 40 } : { top: 140, bottom: 60, left: 60, right: 440 };
-  const cam = mapa.cameraForBounds(b, { padding: pad, maxZoom: exacta ? 14 : 13.2 });
-  if (cam) mapa.flyTo({ ...cam, duration: 1100, essential: true });
-  else mapa.flyTo({ center: [c.u.lng, c.u.lat], zoom: 12.5, duration: 1100, essential: true });
+  const arriba = $('barra').getBoundingClientRect().bottom + 16;
+  const pad = movil
+    ? { top: arriba, bottom: Math.round(innerHeight * 0.45) + 24, left: 28, right: 28 }
+    : { top: arriba, bottom: 48, left: 48, right: 380 + 20 + 48 };
+  const h = [c.u.lng, c.u.lat];
+  const b = new maplibregl.LngLatBounds(h, h);
+  for (const l of c.cerca) { b.extend([l.lng, l.lat]); b.extend([2 * h[0] - l.lng, 2 * h[1] - l.lat]); }
+  if (!c.u.exacta) { b.extend([h[0] + 0.011, h[1] + 0.01]); b.extend([h[0] - 0.011, h[1] - 0.01]); }
+  const cam = mapa.cameraForBounds(b, { padding: pad, maxZoom: c.u.exacta ? 14 : 13.2 });
+  mapa.flyTo({ center: h, zoom: cam ? Math.max(cam.zoom, 10) : 12.5, padding: pad, duration: 1100, essential: true });
 }
 
 function cerrarTarjeta() {
   if (!activa) return;
   activa = null;
-  $('tarjeta').classList.remove('abierta');
+  $('tarjeta').classList.remove('abierta', 'completa');
   $('tarjeta').setAttribute('aria-hidden', 'true');
-  for (const x of casas) x.el.classList.remove('activa', 'atenuada');
+  document.body.classList.remove('con-tarjeta');
+  // Quita el margen de la cámara sin mover lo que se ve
+  mapa.jumpTo({ center: mapa.unproject([mapa.getContainer().clientWidth / 2, mapa.getContainer().clientHeight / 2]), padding: { top: 0, bottom: 0, left: 0, right: 0 } });
   agrupar();
   for (const x of marcadoresLugar) x.el.classList.remove('cercano');
   mapa.getSource('rutas').setData({ type: 'FeatureCollection', features: [] });
@@ -586,6 +706,7 @@ function pintarTarjeta(c) {
       <div class="t-precio">${esc(precio)}</div>
       <h2 class="t-titulo">${esc(u.titulo)}</h2>
       ${datos ? `<div class="t-datos">${datos}</div>` : ''}
+      <button type="button" class="t-mas" data-accion="expandir">Desliza hacia arriba para ver más</button>
       ${u.exacta ? '' : `<div class="t-zona">${ICO.zona}<span>El círculo marca una zona aproximada de 1 km en ${esc(u.municipio)}. Pregúntame la ubicación exacta y te la comparto.</span></div>`}
       ${razones.length ? `<div class="t-seccion"><h3>¿Por qué esta ubicación?${u.razones.revisar ? '<span class="borrador" title="Texto en borrador, falta que Tania lo confirme">Borrador</span>' : ''}</h3>
         <ul class="t-razones">${razones.map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>` : ''}
@@ -597,8 +718,10 @@ function pintarTarjeta(c) {
       </div>
     </div>`;
   $('tarjeta').querySelector('.tarjeta-scroll').scrollTop = 0;
+  $('tarjeta').classList.remove('completa');
   $('tarjeta').classList.add('abierta');
   $('tarjeta').setAttribute('aria-hidden', 'false');
+  document.body.classList.add('con-tarjeta');
 }
 
 // ── avance en compu ──
@@ -642,15 +765,16 @@ function pintarFiltros() {
     aplicarFiltros();
     if (activa) abrir(activa);
   }));
+  document.querySelectorAll('.fila').forEach(f => f.dispatchEvent(new Event('scroll')));
 }
 function aplicarFiltros() {
   let n = 0;
   for (const c of casas) {
     const m = (c.price || 0) / 1e6;
     c.visible = (filtros.op === 'todas' || c.type === filtros.op) && m >= filtros.min && m < filtros.max;
-    c.marker.getElement().style.display = c.visible ? '' : 'none';
     if (c.visible) n++;
   }
+  cerrarLista();
   if (activa && !activa.visible) cerrarTarjeta();
   for (const x of marcadoresLugar) x.m.getElement().style.display = filtros.tipos.has(x.l.tipo) ? '' : 'none';
   const t = filtros.tipos.has('transporte') ? 'visible' : 'none';
@@ -666,13 +790,49 @@ function avisar(t) { const a = $('aviso'); a.textContent = t; a.style.display = 
 
 $('cerrar').addEventListener('click', cerrarTarjeta);
 addEventListener('keydown', e => { if (e.key === 'Escape') cerrarTarjeta(); });
-// Deslizar hacia abajo para cerrar en celular
+// Panel de celular: a media altura se arrastra hacia arriba para verlo completo; hacia abajo baja a
+// media altura y, desde ahí, se cierra. Ya completo, el contenido se desliza normal.
 (() => {
-  const t = $('tarjeta'); let y0 = null, dy = 0;
-  t.addEventListener('touchstart', e => { if (t.querySelector('.tarjeta-scroll').scrollTop > 0) return; y0 = e.touches[0].clientY; dy = 0; }, { passive: true });
-  t.addEventListener('touchmove', e => { if (y0 == null) return; dy = e.touches[0].clientY - y0; if (dy > 0) t.style.transform = `translateY(${dy}px)`; }, { passive: true });
-  t.addEventListener('touchend', () => { if (y0 == null) return; t.style.transform = ''; if (dy > 90) cerrarTarjeta(); y0 = null; });
+  const t = $('tarjeta'), sc = () => t.querySelector('.tarjeta-scroll');
+  let y0 = null, dy = 0, h0 = 0;
+  const completa = on => t.classList.toggle('completa', on);
+  t.addEventListener('click', e => {
+    if (e.target.closest('[data-accion="expandir"], .asa')) completa(!t.classList.contains('completa'));
+  });
+  t.addEventListener('touchstart', e => {
+    if (innerWidth >= 760 || e.target.closest('a, .cerrar')) return;
+    if (t.classList.contains('completa') && sc().scrollTop > 0) return;
+    y0 = e.touches[0].clientY; dy = 0; h0 = t.getBoundingClientRect().height;
+  }, { passive: true });
+  t.addEventListener('touchmove', e => {
+    if (y0 == null) return;
+    dy = e.touches[0].clientY - y0;
+    // Ya completo y deslizando hacia arriba: que se mueva el contenido, no el panel
+    if (t.classList.contains('completa') && dy < 0) { y0 = null; return; }
+    t.classList.add('arrastrando');
+    t.style.height = Math.max(120, Math.min(innerHeight * 0.92, h0 - dy)) + 'px';
+  }, { passive: true });
+  t.addEventListener('touchend', () => {
+    if (y0 == null) return;
+    t.classList.remove('arrastrando');
+    t.style.height = '';
+    const estaCompleta = t.classList.contains('completa');
+    if (dy < -40) completa(true);
+    else if (dy > 70) estaCompleta ? completa(false) : cerrarTarjeta();
+    y0 = null;
+  });
 })();
+
+// Filtros en celular: desvanecido en la orilla mientras haya más botones a ese lado
+document.querySelectorAll('.fila').forEach(f => {
+  const ver = () => {
+    f.classList.toggle('movida', f.scrollLeft > 4);
+    f.classList.toggle('al-final', f.scrollLeft + f.clientWidth >= f.scrollWidth - 4);
+  };
+  f.addEventListener('scroll', ver, { passive: true });
+  addEventListener('resize', ver);
+  ver();
+});
 
 iniciar().catch(e => { console.error(e); avisar('No se pudo cargar el mapa. Revisa tu conexión y recarga la página.'); });
 })();

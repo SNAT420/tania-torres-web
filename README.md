@@ -27,9 +27,10 @@ Sitio web de Tania Torres, asesora inmobiliaria en Guadalajara y zona metropolit
 
 ## Mapa de casas (`/mapa-casas`, prototipo)
 
-- Página aparte (`mapa-casas.html`) con MapLibre GL y mapas de OpenFreeMap, sin API key. Lee las casas de `/api/propiedades` (si no hay API, de `propiedades-nuevas.json`).
+- Página aparte (`mapa-casas.html`) con MapLibre GL y mapas de OpenFreeMap, sin API key. Lee las casas de `/api/propiedades`; si falla (por ejemplo en los previews, que no tienen `FIREBASE_SERVICE_ACCOUNT`), lee la colección `properties` directo de Firestore con el SDK de cliente, y como último recurso `propiedades-nuevas.json`.
+- Las casas de una misma zona salen en una sola etiqueta ("3 casas · desde $1.9M") que abre la lista de esas casas.
 - `mapa/ubicaciones.json`: ubicación de cada casa por id de Firestore. Solo Albaterra y Tierra Residencial llevan pin exacto (a nivel fraccionamiento). Las demás traen el centro **ya desplazado** 300 a 600 m y se muestran como zona aproximada de 1 km. La ubicación real no se guarda en el repo porque es público.
 - Las casas del mismo desarrollo comparten la misma zona, para que no se pueda promediar el centro real.
-- `razones` es un borrador (`"revisar": true`) que Tania debe confirmar.
-- `mapa/lugares.json`: plazas, hospitales, universidades, aeropuerto, Centro, Periférico y Línea 3 (datos de OpenStreetMap). Las distancias se calculan en línea recta en la página; en las zonas aproximadas se redondean a medio km.
+- `razones` es un borrador (`"revisar": true`) que Tania debe confirmar. Se arman en este orden: vialidad principal (o Línea 3 si queda a menos de 1.5 km), plaza, escuela, hospital y aeropuerto, y nunca con lugares a más de 8 km.
+- `mapa/lugares.json`: plazas, hospitales, universidades, aeropuerto, Centro, Periférico, Línea 3 y vialidades principales (datos de OpenStreetMap; las vialidades solo se usan para medir distancias). Las distancias se calculan en línea recta en la página; en las zonas aproximadas se redondean a medio km.
 - Las vendidas no salen: se filtran por la descripción ("VENDIDA") y por la lista `vendidas` de `ubicaciones.json`.
